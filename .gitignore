@@ -1,0 +1,13 @@
+# corpus and extracted features (PD2 is not redistributable here)
+data/
+*.npz
+
+# training runs (checkpoints, per-run metrics); summaries live in results/
+runs/
+results/*.log
+
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
