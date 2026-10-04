@@ -38,8 +38,9 @@ def experiment_grid() -> dict[str, list[TrainConfig]]:
         "class-weighting": [replace(base, task="phoneme", class_weighted=w, seed=s)
                             for w in (False, True) for s in SEEDS],
         # How much does the random frame split of the original assignment overestimate performance?
+        # (frame-split runs train much longer, so only one seed)
         "leakage": [replace(base, split=sp, context=k, seed=s)
-                    for sp in ("frame", "speaker") for k in (0, 5) for s in SEEDS],
+                    for sp in ("frame", "speaker") for k in (0, 5) for s in (SEEDS[:1] if sp == "frame" else SEEDS)],
         # Model with a pause class, meant for applying to real recordings
         "app": [replace(base, include_pause=True)],
     }
@@ -55,7 +56,7 @@ def row(group: str, results: dict) -> dict:
     cfg, test = results["config"], results["test"]
     return {
         "group": group, "task": cfg["task"], "pause": cfg["include_pause"], "weighted": cfg["class_weighted"],
-        "split": cfg["split"],
+        "split": cfg.get("split", "speaker"),  # runs from before the option existed
         "context": cfg["context"], "fold": cfg["fold"], "seed": cfg["seed"],
         "accuracy": test["accuracy"], "balanced_accuracy": test["balanced_accuracy"], "macro_f1": test["macro_f1"],
         "baseline_accuracy": results["majority_baseline"]["accuracy"],
@@ -81,7 +82,7 @@ def summarise(rows: list[dict], results_dir: Path) -> None:
         "context": (("context",), "Context window (broad classes, test fold 0, 3 seeds)"),
         "tasks": (("task",), "Tasks (context ±5, 4-fold speaker cross-validation)"),
         "class-weighting": (("weighted",), "Class weighting (41 phonemes, context ±5, test fold 0, 3 seeds)"),
-        "leakage": (("split", "context"), "Random frame split vs. speaker split (broad classes, 3 seeds)"),
+        "leakage": (("split", "context"), "Random frame split (1 seed) vs. speaker split (3 seeds), broad classes"),
         "app": (("task",), "Broad classes + pause (model for applications)"),
     }
     for group, (keys, title) in groupings.items():

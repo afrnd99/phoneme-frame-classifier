@@ -46,7 +46,33 @@ python -m phonclass.experiments
 ## Results
 
 <!-- RESULTS -->
-*Experiments are still running.*
+All numbers are on test speakers not seen during training. Full tables:
+[`results/summary.md`](results/summary.md), all runs: [`results/runs.csv`](results/runs.csv).
+
+Tasks (context ±5 frames, mean over 4 speaker folds):
+
+| task | accuracy | macro-F1 | majority baseline |
+|---|---|---|---|
+| fricative vs. plosive | 0.942 | 0.941 | 0.541 |
+| vowel vs. consonant | 0.893 | 0.890 | 0.573 |
+| broad classes (5) | 0.839 | 0.776 | 0.427 |
+| phonemes (41) | 0.638 | 0.597 | 0.103 |
+
+Effect of context (broad classes, mean over 3 seeds):
+
+| context frames | 0 | 2 | 5 | 10 |
+|---|---|---|---|---|
+| accuracy | 0.739 | 0.806 | 0.828 | 0.837 |
+| macro-F1 | 0.620 | 0.724 | 0.760 | 0.779 |
+
+Splitting frames at random instead of by speaker overestimates performance
+(broad classes, context ±5: accuracy 0.888 vs. 0.828).
+
+Class-weighted loss for the 41 phonemes raises balanced accuracy (0.520 → 0.551)
+but lowers accuracy (0.593 → 0.554) and macro-F1 (0.541 → 0.518).
+
+![Context effect](results/context_ablation.png)
+![Confusion matrix, broad classes](results/confusion_broad.png)
 <!-- /RESULTS -->
 
 ## Prediction
